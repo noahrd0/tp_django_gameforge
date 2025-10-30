@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ game.title }} - GameForge{% endblock %}
+
+{% block content %}
+<!-- Game Header -->
+<div class="game-header">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold mb-3">{{ game.title }}</h1>
+            <div class="mb-3">
+                <span class="badge badge-genre fs-6">{{ game.get_genre_display }}</span>
+                <span class="badge badge-ambiance fs-6">{{ game.get_ambiance_display }}</span>
+                {% if not game.is_public %}
+                    <span class="badge bg-warning fs-6">Privé</span>
+                {% endif %}
+            </div>
+            <p class="lead mb-3">
+                <i class="bi bi-person-circle"></i> Créé par <strong>{{ game.author.username }}</strong>
+                <span class="ms-3">
+                    <i class="bi bi-calendar"></i> {{ game.created_at|date:"d F Y" }}
+                </span>
+            </p>
+        </div>
+        <div class="col-lg-4 text-end">
+            {% if user.is_authenticated %}
+                <button class="btn btn-favorite {% if is_favorited %}active{% endif %} btn-lg mb-2" 
+                        data-game-id="{{ game.pk }}" data-url="{% url 'games:toggle_favorite' game.pk %}">
+                    <i class="bi bi-heart{% if is_favorited %}-fill{% endif %}"></i>
+                    {% if is_favorited %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}
+                </button>
+            {% endif %}
+            
+            {% if is_owner %}
+                <div class="mt-2">
+                    <form method="post" action="{% url 'games:toggle_visibility' game.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-{% if game.is_public %}lock{% else %}unlock{% endif %}"></i>
+                            {% if game.is_public %}Rendre privé{% else %}Rendre public{% endif %}
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'games:delete' game.pk %}" 
+                          class="d-inline"
+                          onsubmit="return confirmDelete('{{ game.title }}');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Keywords -->
+<div class="mb-4">
+    <h5><i class="bi bi-tags"></i> Mots-clés thématiques</h5>
+    <div>
+        {% for keyword in game.get_keywords_list %}
+            <span class="badge bg-secondary me-1">{{ keyword }}</span>
+        {% endfor %}
+    </div>
+    {% if game.references %}
+        <p class="mt-2 mb-0">
+            <strong>Références:</strong> {{ game.references }}
+        </p>
+    {% endif %}
+</div>
+
+<!-- Images -->
+{% if game.image_character or game.image_environment %}
+<div class="row mb-4">
+    {% if game.image_character %}
+    <div class="col-md-6 mb-3">
+        <h5><i class="bi bi-person"></i> Art conceptuel - Personnage</h5>
+        <img src="{{ game.image_character.url }}" alt="Character concept" class="game-image w-100">
+    </div>
+    {% endif %}
+    {% if game.image_environment %}
+    <div class="col-md-6 mb-3">
+        <h5><i class="bi bi-globe"></i> Art conceptuel - Environnement</h5>
+        <img src="{{ game.image_environment.url }}" alt="Environment concept" class="game-image w-100">
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Presentation -->
+{% if game.presentation %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">
+            <i class="bi bi-file-text"></i> Présentation du jeu
+        </h4>
+        <p class="card-text">{{ game.presentation }}</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Universe -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">
+            <i class="bi bi-globe2"></i> Univers
+        </h4>
+        <p class="card-text">{{ game.universe_text }}</p>
+    </div>
+</div>
+
+<!-- Story -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h4 class="card-title">
+            <i class="bi bi-book"></i> Scénario
+        </h4>
+        
+        <div class="mb-3">
+            <h5 class="text-primary">Acte I - Le Commencement</h5>
+            <p>{{ game.story_act1 }}</p>
+        </div>
+        
+        <div class="mb-3">
+            <h5 class="text-primary">Acte II - Le Conflit</h5>
+            <p>{{ game.story_act2 }}</p>
+        </div>
+        
+        <div class="mb-3">
+            <h5 class="text-primary">Acte III - La Résolution</h5>
+            <p>{{ game.story_act3 }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Characters -->
+{% if characters %}
+<div class="mb-4">
+    <h4 class="mb-3">
+        <i class="bi bi-people"></i> Personnages
+    </h4>
+    
+    <div class="row">
+        {% for character in characters %}
+        <div class="col-md-6 mb-3">
+            <div class="character-card">
+                <h5 class="fw-bold">{{ character.name }}</h5>
+                <p class="mb-2">
+                    <span class="badge bg-primary">{{ character.class_type }}</span>
+                    <span class="badge bg-secondary">{{ character.role }}</span>
+                </p>
+                <p class="mb-2"><strong>Background:</strong> {{ character.background }}</p>
+                <p class="mb-0"><strong>Gameplay:</strong> {{ character.gameplay_description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Locations -->
+{% if locations %}
+<div class="mb-4">
+    <h4 class="mb-3">
+        <i class="bi bi-geo-alt"></i> Lieux emblématiques
+    </h4>
+    
+    <div class="row">
+        {% for location in locations %}
+        <div class="col-md-6 mb-3">
+            <div class="location-card">
+                <h5 class="fw-bold">{{ location.name }}</h5>
+                <p class="mb-0">{{ location.description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="text-center mt-5">
+    <a href="{% url 'games:home' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Retour à l'accueil
+    </a>
+    {% if is_owner %}
+        <a href="{% url 'games:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-grid"></i> Mon tableau de bord
+        </a>
+    {% endif %}
+</div>
+{% endblock %}
+

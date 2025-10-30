@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Créer un jeu - GameForge{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">
+            <i class="bi bi-plus-circle"></i> Créer un nouveau jeu
+        </h1>
+        
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            Remplissez le formulaire ci-dessous pour générer un concept de jeu complet avec l'IA.
+            Cette opération peut prendre quelques minutes.
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.genre.id_for_label }}" class="form-label">
+                            {{ form.genre.label }}
+                        </label>
+                        {{ form.genre }}
+                        {% if form.genre.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.genre.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.ambiance.id_for_label }}" class="form-label">
+                            {{ form.ambiance.label }}
+                        </label>
+                        {{ form.ambiance }}
+                        {% if form.ambiance.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.ambiance.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.keywords.id_for_label }}" class="form-label">
+                            {{ form.keywords.label }}
+                        </label>
+                        {{ form.keywords }}
+                        {% if form.keywords.help_text %}
+                            <div class="form-text">{{ form.keywords.help_text }}</div>
+                        {% endif %}
+                        {% if form.keywords.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.keywords.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.references.id_for_label }}" class="form-label">
+                            {{ form.references.label }}
+                        </label>
+                        {{ form.references }}
+                        {% if form.references.help_text %}
+                            <div class="form-text">{{ form.references.help_text }}</div>
+                        {% endif %}
+                        {% if form.references.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.references.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-magic"></i> Générer mon jeu
+                        </button>
+                        <a href="{% url 'games:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <p class="text-muted">
+                Ou essayez le <a href="{% url 'games:explore' %}">mode exploration</a> 
+                pour une génération aléatoire
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
